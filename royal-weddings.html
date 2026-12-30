@@ -14,4 +14,66 @@ header{background:#fffaf5;border-bottom:1px solid var(--line)}.nav{height:68px;d
 <article class="item"><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/BzY3jZxulLM" title="Kutch-Banswara Royal Family Wedding film" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="caption"><h2>Royal Wedding Film</h2><p>A cinematic film capturing the wedding traditions and celebrations of the two royal families.</p><span class="credit">Video: <a href="https://www.youtube.com/watch?v=BzY3jZxulLM" target="_blank" rel="noopener">Rangbari Cinema</a></span></div></article>
 
 <article class="item"><img src="https://rajputs.net/i/t/i/thumb800_Banswara-Maharawal-Shriman-Jagmal-Singh-ji-was-married-to-Princess-Trishuliniji-Pratapsinh-Hanuvantsinh-Jadeja-of-Kutch-Bhuj-State--1.png" alt="Wedding portrait of Maharawal Jagmal Singh II and Maharani Trishulini Kumari with family" loading="lazy"><div class="caption"><h2>Maharawal Jagmal Singh II &amp; Maharani Trishulini Kumari</h2><p>Maharawal Jagmal Singh II of Banswara and Maharani Trishulini Kumari of Kutch were married on February 18, 2026. This photograph is from their royal wedding celebrations.</p><span class="credit">Photo: <a href="https://rajputs.net/pictures.php?category=Wedding&page=1" target="_blank" rel="noopener">Rajput Provinces of India</a> · <a href="https://www.youtube.com/watch?v=TIfNI6otjQU" target="_blank" rel="noopener">Wedding video</a></span></div></article>
-<article class="item"><div class="palace-photos" style="display:flex;gap:10px;padding:14px 14px 0;align-items:stretch"><img src="https://www.indianrajputs.com/i/t/i/thumb800_Banswara-Palace-1.jpg" alt="Banswara Palace in daylight, archival photograph" loading="lazy" style="width:50%;height:150px;object-fit:cover;margin:0"><img src="https://www.tourism.rajasthan.gov.in/content/dam/rajasthan-tourism/english/city/explore/Raj-Mandir01.jpg" alt="Shri Raj Mandir Palace, Banswara, illuminated at night" loading="lazy" style="width:50%;height:150px;object-fit:cover;margin:0"></div><div class="caption"><h2>Shri Raj Mandir Palace, Banswara</h2><p>Two views of Banswara’s Raj Mandir, also known as the City Palace. It is a 16th-century palace built in the traditional Rajput architectural style and remains the property of the royal family.</p><span class="credit">Day photo: <a href="https://www.indianrajputs.com/view/banswara" target="_blank" rel="noopener">Indian Rajputs</a> · Night photo and historical information: <a href="https://www.tourism.rajasthan.gov.in/banswara.html" target="_blank" rel="noopener">Rajasthan Tourism</a></span></div></article><article class="item"><div class="caption"><h2>Royal Couple</h2><p><strong>King:</strong> Maharawal Jagmal Singh II<br><strong>Queen:</strong> Maharani Trishulini Kumari<br><strong>King belongs to:</strong> Banswara<br><strong>Queen belongs to:</strong> Kutch<br><strong>Wedding date:</strong> February 18, 2026</p></div></article></section></main></body></html>
+<article class="item"><div class="palace-photos" style="display:flex;gap:10px;padding:14px 14px 0;align-items:stretch"><img src="https://www.indianrajputs.com/i/t/i/thumb800_Banswara-Palace-1.jpg" alt="Banswara Palace in daylight, archival photograph" loading="lazy" style="width:50%;height:150px;object-fit:cover;margin:0"><img src="https://www.tourism.rajasthan.gov.in/content/dam/rajasthan-tourism/english/city/explore/Raj-Mandir01.jpg" alt="Shri Raj Mandir Palace, Banswara, illuminated at night" loading="lazy" style="width:50%;height:150px;object-fit:cover;margin:0"></div><div class="caption"><h2>Shri Raj Mandir Palace, Banswara</h2><p>Two views of Banswara’s Raj Mandir, also known as the City Palace. It is a 16th-century palace built in the traditional Rajput architectural style and remains the property of the royal family.</p><span class="credit">Day photo: <a href="https://www.indianrajputs.com/view/banswara" target="_blank" rel="noopener">Indian Rajputs</a> · Night photo and historical information: <a href="https://www.tourism.rajasthan.gov.in/banswara.html" target="_blank" rel="noopener">Rajasthan Tourism</a></span></div></article><article class="item"><div class="caption"><h2>Royal Couple</h2><p><strong>King:</strong> Maharawal Jagmal Singh II<br><strong>Queen:</strong> Maharani Trishulini Kumari<br><strong>King belongs to:</strong> Banswara<br><strong>Queen belongs to:</strong> Kutch<br><strong>Wedding date:</strong> February 18, 2026</p></div></article><article class="item music-card" style="grid-column:1/-1;text-align:center;padding:22px;background:linear-gradient(135deg,#fffaf5,#f3e5d8)"><div class="caption"><h2>Royal Wedding Music</h2><p>A gentle original wedding melody with shehnai-style lead, soft dhol beats and plucked guitar notes.</p><button id="weddingMusicBtn" type="button" aria-pressed="false" style="margin-top:16px;border:0;border-radius:999px;background:#684737;color:#fffaf5;padding:14px 24px;font-size:16px;font-weight:bold;cursor:pointer">▶ Play Wedding Music</button><p id="weddingMusicStatus" aria-live="polite" style="margin-top:10px;font-size:13px">Tap to play · Tap again to stop</p></div></article></section></main><script>
+(() => {
+  const button = document.getElementById('weddingMusicBtn');
+  const status = document.getElementById('weddingMusicStatus');
+  if (!button || !status) return;
+  let ctx = null, playing = false, timer = null, nextTime = 0, step = 0;
+  const melody = [587.33,659.25,783.99,880,783.99,659.25,587.33,523.25,587.33,659.25,783.99,987.77,880,783.99,659.25,587.33];
+  const beat = 0.38;
+  function tone(freq, start, duration, type, volume, filterFreq) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+    osc.type = type; osc.frequency.setValueAtTime(freq,start);
+    filter.type = 'lowpass'; filter.frequency.value = filterFreq || 2600;
+    gain.gain.setValueAtTime(0.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    osc.start(start); osc.stop(start+duration+0.03);
+  }
+  function shehnai(freq, start) {
+    tone(freq,start,0.31,'sawtooth',0.045,1800);
+    tone(freq*2.01,start,0.27,'triangle',0.012,2600);
+  }
+  function guitar(freq,start) {
+    tone(freq,start,0.22,'triangle',0.035,1500);
+    tone(freq*2,start+0.01,0.13,'sine',0.012,2200);
+  }
+  function drum(start, low) {
+    const osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.setValueAtTime(low?115:190,start);
+    osc.frequency.exponentialRampToValueAtTime(low?48:85,start+0.13);
+    gain.gain.setValueAtTime(low?0.12:0.055,start);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+0.18);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+0.2);
+  }
+  function schedule() {
+    while(nextTime < ctx.currentTime + 0.12) {
+      const i=step%melody.length;
+      shehnai(melody[i],nextTime);
+      if(step%2===0) guitar(melody[i]/2,nextTime+0.02);
+      if(step%4===0) drum(nextTime,true);
+      else if(step%2===1) drum(nextTime,false);
+      nextTime+=beat; step++;
+    }
+  }
+  async function start() {
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext){status.textContent='Audio is not supported in this browser.';return;}
+    ctx = ctx || new AudioContext();
+    await ctx.resume();
+    playing=true; step=0; nextTime=ctx.currentTime+0.05;
+    schedule(); timer=window.setInterval(schedule,60);
+    button.textContent='■ Stop Wedding Music'; button.setAttribute('aria-pressed','true');
+    status.textContent='Now playing a gentle original wedding melody';
+  }
+  async function stop() {
+    playing=false; if(timer) window.clearInterval(timer); timer=null;
+    if(ctx && ctx.state!=='closed') await ctx.suspend();
+    button.textContent='▶ Play Wedding Music'; button.setAttribute('aria-pressed','false');
+    status.textContent='Music stopped';
+  }
+  button.addEventListener('click',()=>{ if(playing) stop(); else start(); });
+})();
+</script></body></html>
