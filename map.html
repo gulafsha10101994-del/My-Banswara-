@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#684737">
+<script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed");</script>
 <title>Banswara Map — My Banswara</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -25,6 +26,9 @@ button.secondary{background:#f2e6dc;color:var(--deep);border:1px solid var(--lin
 .note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 2px 0}
 #status{font-size:13px;color:var(--muted);margin:8px 2px}
 @media(max-width:650px){.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}.results{grid-template-columns:1fr}#map{height:58vh;min-height:330px}button,.gmap{padding:12px 10px;font-size:13px}}
+
+.embed header,.embed .intro{display:none}.embed main{padding:0}.embed .panel{padding:0;border:0;border-radius:12px;box-shadow:none;background:transparent}.embed #map{height:560px;min-height:380px;border-radius:12px}.embed .note{margin:10px 2px 0}.embed .results{margin-top:10px}
+@media(max-width:650px){.embed #map{height:55vh;min-height:330px}}
 </style></head>
 <body>
 <header><div class="wrap"><nav><a class="brand" href="index.html">My Banswara.</a><a href="index.html">← Home</a></nav></div></header>
