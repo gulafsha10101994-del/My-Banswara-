@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#684737">
+<title>Banswara Map — My Banswara</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--brown:#684737;--deep:#3f2b24;--cream:#fffaf5;--line:#ead9ca;--muted:#806d61}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--deep);font-family:Arial,sans-serif}
+header{background:#fffaf5ed;border-bottom:1px solid var(--line)}.wrap{width:min(1100px,94%);margin:auto}
+nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font:bold 24px Georgia;color:var(--brown);text-decoration:none}nav a:last-child{color:var(--brown);font-weight:bold}
+main{padding:30px 0 50px}.intro{text-align:center;margin:0 auto 22px}.intro h1{font: bold clamp(30px,5vw,44px) Georgia;margin:8px 0;color:var(--brown)}.intro p{color:var(--muted);line-height:1.6;margin:0}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 25px #68473712}
+.controls{display:grid;grid-template-columns:1fr auto auto;gap:10px;margin-bottom:12px}
+input{width:100%;min-width:0;border:1px solid #d9c5b5;border-radius:12px;padding:13px;font-size:15px}
+button,.gmap{border:0;border-radius:12px;background:var(--brown);color:white;padding:12px 15px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.secondary{background:#f2e6dc;color:var(--deep);border:1px solid var(--line)}
+#map{height:min(65vh,590px);min-height:360px;border-radius:14px;z-index:0}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.result{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fffaf5}
+.result strong{display:block;color:var(--brown);font-size:16px;margin-bottom:5px}
+.result span{font-size:14px;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 2px 0}
+#status{font-size:13px;color:var(--muted);margin:8px 2px}
+@media(max-width:650px){.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}.results{grid-template-columns:1fr}#map{height:58vh;min-height:330px}button,.gmap{padding:12px 10px;font-size:13px}}
+</style></head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="index.html">My Banswara.</a><a href="index.html">← Home</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><h1>Explore Banswara Map</h1><p>Find your place, search a destination and see walking or driving routes.</p></section>
+<section class="panel">
+<div class="controls">
+<input id="destination" type="search" placeholder="Search a place in Banswara (e.g. Mahi Dam)" aria-label="Destination">
+<button id="searchBtn">Search place</button><button class="secondary" id="locateBtn">Use my location</button>
+</div>
+<div id="map" aria-label="Interactive map of Banswara"></div>
+<div id="status" role="status">Map centred on Banswara. Allow location access to set your starting point.</div>
+<div class="results">
+<div class="result"><strong>🚶 Walking</strong><span id="walkInfo">Choose your location and destination.</span></div>
+<div class="result"><strong>🚗 Car</strong><span id="carInfo">Choose your location and destination.</span></div>
+</div>
+<div class="links"><a class="gmap" id="walkGoogle" target="_blank" rel="noopener">Walking directions in Google Maps</a><a class="gmap" id="carGoogle" target="_blank" rel="noopener">Driving directions in Google Maps</a></div>
+<p class="note">Map data © OpenStreetMap contributors. Route estimates come from a community routing service and may vary with road conditions. For live navigation and traffic-aware directions, open Google Maps. Your location is requested only after you tap “Use my location”.</p>
+</section></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+const center=[23.5465,74.4340];
+const map=L.map('map').setView(center,12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+let origin=null,destination=null,originMarker=null,destMarker=null,walkLine=null,carLine=null;
+const $=id=>document.getElementById(id);
+function say(t){$('status').textContent=t}
+function clearRoutes(){if(walkLine)map.removeLayer(walkLine);if(carLine)map.removeLayer(carLine);walkLine=carLine=null;$('walkInfo').textContent='Calculating walking route…';$('carInfo').textContent='Calculating driving route…'}
+function googleLinks(){
+if(!destination)return;
+const d=destination.lat+','+destination.lon;
+$('walkGoogle').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d)+'&travelmode=walking';
+$('carGoogle').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d)+'&travelmode=driving';
+}
+function prettyDistance(m){return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m'}
+function prettyTime(s){const n=Math.max(1,Math.round(s/60));return n<60?n+' min':Math.floor(n/60)+' hr '+(n%60)+' min'}
+async function route(mode){
+const url='https://valhalla1.openstreetmap.de/route';
+const body={locations:[{lat:origin.lat,lon:origin.lon},{lat:destination.lat,lon:destination.lon}],costing:mode,units:'kilometers',shape_format:'geojson'};
+const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-Client-Id':'my-banswara-website'},body:JSON.stringify(body)});
+if(!res.ok)throw new Error('Routing service unavailable');
+const data=await res.json();const leg=data.trip&&data.trip.legs&&data.trip.legs[0];if(!leg)throw new Error('No route found');
+return {coords:leg.shape&&leg.shape.coordinates?leg.shape.coordinates:[],distance:data.trip.summary.length*1000,seconds:data.trip.summary.time};
+}
+async function drawRoutes(){
+if(!origin||!destination)return;
+clearRoutes();googleLinks();
+try{
+const [w,c]=await Promise.all([route('pedestrian'),route('auto')]);
+if(w.coords.length)walkLine=L.geoJSON({type:'LineString',coordinates:w.coords},{style:{color:'#2878bd',weight:5,dashArray:'8 7'}}).addTo(map);
+if(c.coords.length)carLine=L.geoJSON({type:'LineString',coordinates:c.coords},{style:{color:'#684737',weight:5}}).addTo(map);
+$('walkInfo').textContent=prettyDistance(w.distance)+' · about '+prettyTime(w.seconds);
+$('carInfo').textContent=prettyDistance(c.distance)+' · about '+prettyTime(c.seconds);
+const bounds=L.latLngBounds([[origin.lat,origin.lon],[destination.lat,destination.lon]]);map.fitBounds(bounds.pad(.2));
+say('Walking and driving routes are shown. Select a Google Maps button for turn-by-turn navigation.');
+}catch(e){$('walkInfo').textContent='Route estimate unavailable right now.';$('carInfo').textContent='Route estimate unavailable right now.';say('The map is available, but the route service did not respond. Try again or use Google Maps directions below.');}
+}
+function setOrigin(lat,lon,label){
+origin={lat,lon};if(originMarker)map.removeLayer(originMarker);
+originMarker=L.marker([lat,lon]).addTo(map).bindPopup(label||'Your starting point').openPopup();
+if(destination)drawRoutes();else say('Starting point set. Now search for a Banswara destination.');
+}
+function setDestination(lat,lon,label){
+destination={lat,lon};if(destMarker)map.removeLayer(destMarker);
+destMarker=L.marker([lat,lon]).addTo(map).bindPopup(label||'Destination').openPopup();
+googleLinks();if(origin)drawRoutes();else say('Destination set. Tap “Use my location” or tap the map to set your starting point.');
+}
+$('locateBtn').addEventListener('click',()=>{
+if(!navigator.geolocation){say('Location is not supported by this browser.');return}
+say('Requesting your location…');
+navigator.geolocation.getCurrentPosition(pos=>{setOrigin(pos.coords.latitude,pos.coords.longitude,'Your current location');map.setView([origin.lat,origin.lon],14)},()=>say('Location permission was not granted. You can tap the map to choose a starting point.'),{enableHighAccuracy:true,timeout:12000});
+});
+async function search(){
+const q=$('destination').value.trim();if(!q){say('Enter a place name first.');return}
+say('Searching for '+q+'…');
+try{
+const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&country=India&viewbox=73.7,24.2,75.2,22.9&bounded=1&q='+encodeURIComponent(q+' Banswara');
+const res=await fetch(u,{headers:{'Accept':'application/json'}});if(!res.ok)throw new Error();
+const hits=await res.json();if(!hits.length){say('No matching place found in the Banswara map area. Try another place name.');return}
+const h=hits[0];setDestination(Number(h.lat),Number(h.lon),h.display_name.split(',').slice(0,2).join(','));map.setView([destination.lat,destination.lon],14);
+}catch(e){say('Place search is temporarily unavailable. Try again in a moment.')}
+}
+$('searchBtn').addEventListener('click',search);
+$('destination').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+map.on('click',e=>{setOrigin(e.latlng.lat,e.latlng.lng,'Selected starting point')});
+})();
+</script></body></html>
